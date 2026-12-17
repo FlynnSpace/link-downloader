@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
 
 from .ui_kit import label as _label, clear_widget as _clear
 from . import icons, theme, ui
+from .config import reveal_file
 from .folder_dialog import TextDialog
 from .history import PAN
 from .pan import (
@@ -69,7 +70,7 @@ def reveal(path):
     if not path:
         return
     if os.path.isfile(path):
-        subprocess.Popen(['explorer', '/select,', os.path.normpath(path)])
+        reveal_file(path)
     elif os.path.isdir(path):
         os.startfile(path)
     else:

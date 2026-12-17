@@ -349,8 +349,34 @@ class Settings:
                 self._locked.discard(key)
 
 
+EXE = '.exe' if os.name == 'nt' else ''
+FFMPEG = 'ffmpeg' + EXE
+FFPROBE = 'ffprobe' + EXE
+
+
 def ffmpeg_dir():
-    for d in (os.path.join(ROOT, 'ffmpeg'), os.path.join(getattr(sys, '_MEIPASS', ROOT), 'ffmpeg')):
-        if os.path.isfile(os.path.join(d, 'ffmpeg.exe')):
+    dirs = [os.path.join(ROOT, 'ffmpeg'), os.path.join(getattr(sys, '_MEIPASS', ROOT), 'ffmpeg')]
+    if sys.platform == 'darwin':    # macOS：没有自带的 ffmpeg，用 Homebrew 或 PATH 里的
+        found = shutil.which('ffmpeg')
+        dirs += ([os.path.dirname(found)] if found else []) + ['/opt/homebrew/bin', '/usr/local/bin']
+    for d in dirs:
+        if os.path.isfile(os.path.join(d, FFMPEG)):
             return d
     return None
+
+
+def reveal_file(path):
+    """在系统文件管理器里选中这个文件（Windows 资源管理器 / macOS 访达）。"""
+    import subprocess
+    if sys.platform == 'darwin':
+        subprocess.Popen(['open', '-R', path])
+    else:
+        subprocess.Popen(['explorer', '/select,', os.path.normpath(path)])
+
+
+if not hasattr(os, 'startfile'):    # macOS / Linux：用系统的 open / xdg-open 代替 Windows 的 os.startfile
+    def _startfile(path, operation='open', *args, **kwargs):
+        import subprocess
+        subprocess.Popen(['open' if sys.platform == 'darwin' else 'xdg-open', str(path)])
+
+    os.startfile = _startfile

@@ -206,6 +206,7 @@ def canvas_size(width, height):
 import os            # noqa: E402
 import shutil        # noqa: E402
 import subprocess    # noqa: E402
+from .config import FFPROBE  # noqa: E402
 
 _NO_WINDOW = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
 # 生成弹幕版要把整个视频重新编码一遍，会把 CPU 占满：ffmpeg 用「低于正常」的优先级跑，
@@ -257,13 +258,13 @@ def burn(ffmpeg, video, ass_file, out_path, fps=60, duration=None, on_progress=N
         # ass 滤镜对路径里的盘符冒号、方括号等很敏感：复制成简单文件名，并在临时目录里运行
         shutil.copyfile(ass_file, files.reserve('dm.ass'))
         tmp_out = files.reserve('out.mp4')
-        has_cover = _has_cover(os.path.join(os.path.dirname(ffmpeg), 'ffprobe.exe'), os.path.abspath(video))
+        has_cover = _has_cover(os.path.join(os.path.dirname(ffmpeg), FFPROBE), os.path.abspath(video))
         # 弹幕只画到主画面上；原视频里嵌的封面（attached_pic）原样带过去，资源管理器里照样显示封面
         maps = ['-map', '0:v:0', '-map', '0:a?'] + (
             ['-map', '0:v:1', '-c:v:1', 'copy', '-disposition:v:1', 'attached_pic'] if has_cover else [])
         cmd = [ffmpeg, '-hide_banner', '-v', 'error', '-y', '-i', os.path.abspath(video), *maps,
                '-filter:v:0', f'fps={fps},ass=dm.ass',
-               *_encoder_args(os.path.join(os.path.dirname(ffmpeg), 'ffprobe.exe'), os.path.abspath(video), fps),
+               *_encoder_args(os.path.join(os.path.dirname(ffmpeg), FFPROBE), os.path.abspath(video), fps),
                '-c:a', 'copy', '-movflags', '+faststart']
         from .ffmpeg_runner import run_ffmpeg
         run_ffmpeg(cmd, cwd=work, should_stop=should_stop, render_path=tmp_out, duration=duration,

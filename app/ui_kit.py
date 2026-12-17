@@ -7,7 +7,7 @@ import shiboken6
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QWidget
 from . import icons, ui
-from .config import ROOT
+from .config import ROOT, reveal_file
 from .theme import c
 
 
@@ -16,7 +16,7 @@ COLUMN = 860        # 中间内容列的最大宽度
 
 def reveal_in_explorer(path):
     if path and os.path.exists(path):
-        subprocess.Popen(['explorer', '/select,', os.path.normpath(path)])
+        reveal_file(path)
     elif path and os.path.isdir(os.path.dirname(path)):
         os.startfile(os.path.dirname(path))
 
